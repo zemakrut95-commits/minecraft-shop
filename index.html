@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NimbusSmp — Магазин сервера</title>
+    <title>NimbusSmp — Магазин сервера v4</title>
     <style>
         :root {
             --bg-dark: #0b0914;
@@ -30,13 +30,13 @@
             overflow-x: hidden;
         }
 
-        /* Угловые волнистые гирлянды как на рисунке */
+        /* Угловые волнистые гирлянды (только по бокам сверху, как на рисунке) */
         .corner-garlands {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
-            height: 240px;
+            height: 230px;
             pointer-events: none;
             z-index: 20;
             overflow: hidden;
@@ -47,11 +47,11 @@
             display: block;
         }
         @keyframes bulbPulse {
-            0%, 100% { opacity: 0.5; }
+            0%, 100% { opacity: 0.45; }
             50% { opacity: 1; }
         }
         .c-bulb {
-            animation: bulbPulse 2.4s infinite ease-in-out;
+            animation: bulbPulse 2.2s infinite ease-in-out;
         }
 
         /* Шапка сайта */
@@ -81,10 +81,10 @@
             z-index: 1;
             line-height: 1.1;
         }
-        /* Мягкий сугроб поверх букв */
+        /* Аккуратный сугроб поверх букв без лишнего ореола */
         .snow-cap {
             position: absolute;
-            top: -10px;
+            top: -11px;
             left: -6px;
             width: calc(100% + 12px);
             height: 36px;
@@ -282,7 +282,6 @@
 <header>
     <div class="title-snow-wrap">
         <h1>NimbusSmp</h1>
-        <!-- Плавный пушистый сугроб поверх букв -->
         <svg class="snow-cap" viewBox="0 0 320 45" preserveAspectRatio="none">
             <defs>
                 <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
@@ -478,26 +477,22 @@
 <script>
     const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#d980fa'];
 
-    // Функция вычисления точки на квадратичной кривой Безье
     function getBezierPoint(t, p0, p1, p2) {
         const x = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x;
         const y = (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y;
         return { x, y };
     }
 
-    // Отрисовка угловых провисающих гирлянд с вертикальными огоньками как на рисунке
     function buildCornerGarlands() {
         const container = document.getElementById('cornerGarlands');
         const w = window.innerWidth;
-        const h = 240;
+        const h = 230;
 
-        // Левая верхняя дуга и левая нижняя дуга (как на эскизе)
-        const leftArc1 = { p0: { x: 0, y: 85 }, p1: { x: w * 0.16, y: 75 }, p2: { x: w * 0.34, y: 0 } };
-        const leftArc2 = { p0: { x: 0, y: 155 }, p1: { x: w * 0.22, y: 130 }, p2: { x: w * 0.42, y: 0 } };
+        const leftArc1 = { p0: { x: 0, y: 80 }, p1: { x: w * 0.16, y: 70 }, p2: { x: w * 0.34, y: 0 } };
+        const leftArc2 = { p0: { x: 0, y: 150 }, p1: { x: w * 0.22, y: 125 }, p2: { x: w * 0.42, y: 0 } };
 
-        // Правая верхняя дуга и правая нижняя дуга
-        const rightArc1 = { p0: { x: w * 0.66, y: 0 }, p1: { x: w * 0.84, y: 75 }, p2: { x: w, y: 85 } };
-        const rightArc2 = { p0: { x: w * 0.58, y: 0 }, p1: { x: w * 0.78, y: 130 }, p2: { x: w, y: 155 } };
+        const rightArc1 = { p0: { x: w * 0.66, y: 0 }, p1: { x: w * 0.84, y: 70 }, p2: { x: w, y: 80 } };
+        const rightArc2 = { p0: { x: w * 0.58, y: 0 }, p1: { x: w * 0.78, y: 125 }, p2: { x: w, y: 150 } };
 
         const arcs = [leftArc1, leftArc2, rightArc1, rightArc2];
         let pathsHtml = '';
@@ -511,7 +506,7 @@
             for (let i = 1; i < steps; i++) {
                 const t = i / steps;
                 const pt = getBezierPoint(t, arc.p0, arc.p1, arc.p2);
-                const dropLen = (i % 2 === 0) ? 16 : 10; // чередуем длину свисающих нитей
+                const dropLen = (i % 2 === 0) ? 16 : 10;
                 const color = colors[idx % colors.length];
                 idx++;
 
