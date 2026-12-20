@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NimbusSmp — Магазин сервера v4</title>
+    <title>NimbusSmp — Магазин сервера</title>
     <style>
         :root {
             --bg-dark: #0b0914;
@@ -30,13 +30,13 @@
             overflow-x: hidden;
         }
 
-        /* Угловые волнистые гирлянды (только по бокам сверху, как на рисунке) */
+        /* Угловые реалистичные гирлянды */
         .corner-garlands {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
-            height: 230px;
+            height: 220px;
             pointer-events: none;
             z-index: 20;
             overflow: hidden;
@@ -46,54 +46,40 @@
             height: 100%;
             display: block;
         }
-        @keyframes bulbPulse {
-            0%, 100% { opacity: 0.45; }
+        @keyframes realBulbGlow {
+            0%, 100% { opacity: 0.65; }
             50% { opacity: 1; }
         }
-        .c-bulb {
-            animation: bulbPulse 2.2s infinite ease-in-out;
+        .real-bulb {
+            animation: realBulbGlow 2.4s infinite ease-in-out;
         }
 
         /* Шапка сайта */
         header {
             width: 100%;
             background: radial-gradient(circle at top, #24164a 0%, #0b0914 85%);
-            padding: 36px 20px 18px;
+            padding: 26px 20px 18px;
             border-bottom: 2px solid var(--primary);
             text-align: center;
             position: relative;
         }
 
-        /* Контейнер названия с объемной снежной шапкой */
-        .title-snow-wrap {
-            position: relative;
-            display: inline-block;
-            margin-top: 6px;
+        /* Логотип NimbusSmp со снегом внутри самих букв */
+        .logo-svg-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
         }
-        h1 {
-            margin: 0;
-            font-size: 3em;
-            font-weight: 900;
-            color: var(--primary);
-            text-shadow: 0 0 18px rgba(140, 82, 255, 0.45);
-            letter-spacing: 1px;
-            position: relative;
-            z-index: 1;
-            line-height: 1.1;
-        }
-        /* Аккуратный сугроб поверх букв без лишнего ореола */
-        .snow-cap {
-            position: absolute;
-            top: -11px;
-            left: -6px;
-            width: calc(100% + 12px);
-            height: 36px;
-            z-index: 2;
-            pointer-events: none;
+        .logo-svg {
+            width: 360px;
+            max-width: 90vw;
+            height: 72px;
+            overflow: visible;
         }
         header p {
             color: var(--text-muted);
-            margin: 6px 0 0;
+            margin: 2px 0 0;
             font-size: 1em;
         }
 
@@ -254,7 +240,7 @@
 
         /* Адаптация для телефонов */
         @media (max-width: 768px) {
-            .corner-garlands { height: 140px; }
+            .corner-garlands { height: 130px; }
             .layout { flex-direction: column; }
             .sidebar {
                 width: 100%;
@@ -275,38 +261,59 @@
 </head>
 <body>
 
-<!-- Угловые волнистые гирлянды (как на твоем рисунке) -->
+<!-- Угловые реалистичные гирлянды -->
 <div class="corner-garlands" id="cornerGarlands"></div>
 
-<!-- Шапка со снежной шапкой на буквах -->
+<!-- Шапка со снегом, вплавленным прямо в буквы NimbusSmp -->
 <header>
-    <div class="title-snow-wrap">
-        <h1>NimbusSmp</h1>
-        <svg class="snow-cap" viewBox="0 0 320 45" preserveAspectRatio="none">
+    <div class="logo-svg-wrap">
+        <svg class="logo-svg" viewBox="0 0 420 80">
             <defs>
-                <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="75%" stop-color="#e3f1ff"/>
-                    <stop offset="100%" stop-color="#b8d9ff"/>
+                <!-- Основной градиент букв -->
+                <linearGradient id="letterGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a270ff"/>
+                    <stop offset="100%" stop-color="#6b32e0"/>
                 </linearGradient>
+
+                <!-- Градиент снега, плавно переходящий в фиолетовый -->
+                <linearGradient id="mergedSnow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="55%" stop-color="#eef6ff"/>
+                    <stop offset="85%" stop-color="#c9b6ff"/>
+                    <stop offset="100%" stop-color="#8c52ff" stop-opacity="0"/>
+                </linearGradient>
+
+                <!-- Свечение логотипа -->
+                <filter id="logoGlow" x="-15%" y="-15%" width="130%" height="130%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#8c52ff" flood-opacity="0.45"/>
+                </filter>
+
+                <!-- Маска строго по форме букв NimbusSmp -->
+                <clipPath id="textClip">
+                    <text x="210" y="58" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="56" letter-spacing="1.5">NimbusSmp</text>
+                </clipPath>
             </defs>
-            <path d="M 4 22 
-                     C 0 12, 16 4, 38 6 
-                     C 60 8, 78 3, 108 5 
-                     C 138 7, 165 3, 198 5 
-                     C 230 7, 255 3, 285 6 
-                     C 306 8, 319 14, 315 24 
-                     C 312 31, 303 28, 298 21 
-                     C 292 14, 280 25, 270 23 
-                     C 258 20, 248 13, 236 20 
-                     C 224 27, 212 16, 198 18 
-                     C 184 20, 174 28, 160 22 
-                     C 146 16, 134 25, 120 19 
-                     C 106 13, 94 24, 80 20 
-                     C 66 16, 54 27, 40 21 
-                     C 26 15, 16 29, 8 28 
-                     C 4 27, 5 24, 4 22 Z" 
-                  fill="url(#snowGrad)"/>
+
+            <!-- Базовый слой букв -->
+            <text x="210" y="58" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="56" letter-spacing="1.5" fill="url(#letterGrad)" filter="url(#logoGlow)">NimbusSmp</text>
+
+            <!-- Слой снега, обрезанный строго по контуру букв -->
+            <g clip-path="url(#textClip)">
+                <path d="M 0 0 L 420 0 L 420 34 
+                         Q 402 42, 385 33 
+                         Q 368 25, 350 36 
+                         Q 332 45, 314 32 
+                         Q 296 22, 278 35 
+                         Q 260 44, 242 31 
+                         Q 224 21, 206 36 
+                         Q 188 45, 170 32 
+                         Q 152 22, 134 35 
+                         Q 116 44, 98 31 
+                         Q 80 22, 62 35 
+                         Q 44 43, 26 32 
+                         Q 12 25, 0 34 Z" 
+                      fill="url(#mergedSnow)"/>
+            </g>
         </svg>
     </div>
     <p>Официальный магазин сервера</p>
@@ -475,7 +482,13 @@
 </div>
 
 <script>
-    const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#d980fa'];
+    const bulbPalette = [
+        { glass: '#ff3b3b', core: '#ffd1d1', glow: 'rgba(255, 59, 59, 0.85)' },
+        { glass: '#ffbe2e', core: '#fff5d6', glow: 'rgba(255, 190, 46, 0.85)' },
+        { glass: '#2ee56b', core: '#d4ffe2', glow: 'rgba(46, 229, 107, 0.85)' },
+        { glass: '#38b6ff', core: '#d9f2ff', glow: 'rgba(56, 182, 255, 0.85)' },
+        { glass: '#c56cf0', core: '#f4d9ff', glow: 'rgba(197, 108, 240, 0.85)' }
+    ];
 
     function getBezierPoint(t, p0, p1, p2) {
         const x = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x;
@@ -483,16 +496,16 @@
         return { x, y };
     }
 
-    function buildCornerGarlands() {
+    function buildRealCornerGarlands() {
         const container = document.getElementById('cornerGarlands');
         const w = window.innerWidth;
-        const h = 230;
+        const h = 220;
 
-        const leftArc1 = { p0: { x: 0, y: 80 }, p1: { x: w * 0.16, y: 70 }, p2: { x: w * 0.34, y: 0 } };
-        const leftArc2 = { p0: { x: 0, y: 150 }, p1: { x: w * 0.22, y: 125 }, p2: { x: w * 0.42, y: 0 } };
+        const leftArc1 = { p0: { x: -5, y: 78 }, p1: { x: w * 0.14, y: 68 }, p2: { x: w * 0.30, y: -5 } };
+        const leftArc2 = { p0: { x: -5, y: 145 }, p1: { x: w * 0.20, y: 120 }, p2: { x: w * 0.38, y: -5 } };
 
-        const rightArc1 = { p0: { x: w * 0.66, y: 0 }, p1: { x: w * 0.84, y: 70 }, p2: { x: w, y: 80 } };
-        const rightArc2 = { p0: { x: w * 0.58, y: 0 }, p1: { x: w * 0.78, y: 125 }, p2: { x: w, y: 150 } };
+        const rightArc1 = { p0: { x: w * 0.70, y: -5 }, p1: { x: w * 0.86, y: 68 }, p2: { x: w + 5, y: 78 } };
+        const rightArc2 = { p0: { x: w * 0.62, y: -5 }, p1: { x: w * 0.80, y: 120 }, p2: { x: w + 5, y: 145 } };
 
         const arcs = [leftArc1, leftArc2, rightArc1, rightArc2];
         let pathsHtml = '';
@@ -500,21 +513,24 @@
         let idx = 0;
 
         arcs.forEach((arc, arcIndex) => {
-            pathsHtml += `<path d="M ${arc.p0.x} ${arc.p0.y} Q ${arc.p1.x} ${arc.p1.y}, ${arc.p2.x} ${arc.p2.y}" stroke="#2c2252" stroke-width="2" fill="none"/>`;
+            pathsHtml += `<path d="M ${arc.p0.x} ${arc.p0.y} Q ${arc.p1.x} ${arc.p1.y}, ${arc.p2.x} ${arc.p2.y}" stroke="#192a1e" stroke-width="3" fill="none"/>`;
+            pathsHtml += `<path d="M ${arc.p0.x} ${arc.p0.y} Q ${arc.p1.x} ${arc.p1.y}, ${arc.p2.x} ${arc.p2.y}" stroke="#2d4a35" stroke-width="1" stroke-dasharray="6,4" fill="none"/>`;
 
-            const steps = arcIndex % 2 === 0 ? 9 : 11;
+            const steps = arcIndex % 2 === 0 ? 7 : 9;
             for (let i = 1; i < steps; i++) {
                 const t = i / steps;
                 const pt = getBezierPoint(t, arc.p0, arc.p1, arc.p2);
-                const dropLen = (i % 2 === 0) ? 16 : 10;
-                const color = colors[idx % colors.length];
+                const c = bulbPalette[idx % bulbPalette.length];
+                const angle = (arcIndex < 2 ? -14 : 14) + ((i % 2 === 0) ? 6 : -6);
                 idx++;
 
                 bulbsHtml += `
-                    <g class="c-bulb" style="animation-delay: ${(idx % 5) * 0.4}s">
-                        <line x1="${pt.x}" y1="${pt.y}" x2="${pt.x}" y2="${pt.y + dropLen}" stroke="#3d316b" stroke-width="1.4"/>
-                        <circle cx="${pt.x}" cy="${pt.y + dropLen + 3}" r="4.2" fill="${color}" style="filter: drop-shadow(0 0 6px ${color})"/>
-                        <circle cx="${pt.x - 1.2}" cy="${pt.y + dropLen + 1.8}" r="1.2" fill="#ffffff" opacity="0.8"/>
+                    <g class="real-bulb" transform="translate(${pt.x}, ${pt.y}) rotate(${angle})" style="animation-delay: ${(idx % 5) * 0.45}s">
+                        <line x1="0" y1="0" x2="0" y2="5" stroke="#192a1e" stroke-width="2"/>
+                        <rect x="-3.5" y="4" width="7" height="6" rx="1.5" fill="#1e2421" stroke="#35403a" stroke-width="0.6"/>
+                        <path d="M -3 10 C -6 14, -5.5 22, 0 24.5 C 5.5 22, 6 14, 3 10 Z" fill="${c.glass}" style="filter: drop-shadow(0 2px 8px ${c.glow})"/>
+                        <ellipse cx="0" cy="16.5" rx="1.6" ry="3.8" fill="${c.core}" opacity="0.9"/>
+                        <ellipse cx="-2" cy="15" rx="0.9" ry="2.6" fill="#ffffff" opacity="0.7" transform="rotate(-12 -2 15)"/>
                     </g>
                 `;
             }
@@ -523,8 +539,8 @@
         container.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${pathsHtml}${bulbsHtml}</svg>`;
     }
 
-    buildCornerGarlands();
-    window.addEventListener('resize', buildCornerGarlands);
+    buildRealCornerGarlands();
+    window.addEventListener('resize', buildRealCornerGarlands);
 
     let isCustomPrefix = false;
 
