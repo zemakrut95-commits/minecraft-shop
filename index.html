@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NimbusSmp — Магазин сервера</title>
+    <title>NimbusSmp — Новогодний магазин сервера</title>
     <style>
         :root {
             --bg-dark: #0b0914;
+            --sidebar-bg: #100d1d;
             --card-bg: #151126;
             --card-border: #2c2252;
             --primary: #8c52ff;
@@ -15,48 +16,157 @@
             --text-main: #ffffff;
             --text-muted: #b0a8c9;
         }
+        * {
+            box-sizing: border-box;
+        }
         body {
             margin: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-dark);
             color: var(--text-main);
-            text-align: center;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
+
+        /* Падающий снег на фоне */
+        .snow-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #ffffff;
+            user-select: none;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh);
+            }
+        }
+
+        /* Новогодняя гирлянда сверху */
+        .garland {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            width: 100%;
+            height: 28px;
+            background: radial-gradient(circle at top, #1f1340 0%, #0b0914 90%);
+            border-top: 2px solid #222;
+            overflow: hidden;
+            padding: 0 10px;
+        }
+        .bulb {
+            width: 12px;
+            height: 18px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            margin-top: 4px;
+            position: relative;
+            animation: blink 1.6s infinite alternate;
+        }
+        .bulb::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #2b2b2b;
+            border-radius: 2px;
+        }
+        .bulb:nth-child(4n+1) { background: #ff3b3b; box-shadow: 0 2px 14px #ff3b3b; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #3bff6f; box-shadow: 0 2px 14px #3bff6f; animation-delay: 0.4s; }
+        .bulb:nth-child(4n+3) { background: #3bc4ff; box-shadow: 0 2px 14px #3bc4ff; animation-delay: 0.8s; }
+        .bulb:nth-child(4n+4) { background: #ffda3b; box-shadow: 0 2px 14px #ffda3b; animation-delay: 1.2s; }
+
+        @keyframes blink {
+            0% { opacity: 0.35; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Компактная шапка, чтобы полоска была выше */
         header {
-            background: radial-gradient(circle at top, #24164a 0%, #0b0914 80%);
-            padding: 50px 20px 30px;
+            width: 100%;
+            background: radial-gradient(circle at top, #24164a 0%, #0b0914 85%);
+            padding: 12px 20px 18px;
             border-bottom: 2px solid var(--primary);
+            text-align: center;
+            position: relative;
+        }
+
+        /* Снег на буквах NimbusSmp */
+        .title-snow-wrap {
+            position: relative;
+            display: inline-block;
+            margin-top: 4px;
         }
         h1 {
             margin: 0;
-            font-size: 3em;
+            font-size: 2.8em;
             color: var(--primary);
-            text-shadow: 0 0 20px rgba(140, 82, 255, 0.5);
+            text-shadow: 0 0 20px rgba(140, 82, 255, 0.55);
             letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+        /* Снежная шапка поверх букв */
+        h1::after {
+            content: "NimbusSmp";
+            position: absolute;
+            top: -2px;
+            left: 0;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(255, 255, 255, 0.8);
+            clip-path: polygon(
+                0% 0%, 100% 0%, 100% 34%,
+                92% 42%, 85% 30%, 76% 44%, 68% 32%,
+                58% 45%, 49% 29%, 40% 43%, 31% 31%,
+                21% 44%, 12% 30%, 4% 41%, 0% 33%
+            );
+            z-index: 2;
+            pointer-events: none;
         }
         header p {
             color: var(--text-muted);
-            margin-top: 8px;
-            font-size: 1.1em;
+            margin: 4px 0 0;
+            font-size: 1em;
         }
-        /* Навигация (вкладки слева) */
-        .tabs {
-            max-width: 1100px;
+
+        /* Основная рабочая область сразу под полоской */
+        .layout {
             display: flex;
-            justify-content: flex-start;
-            gap: 12px;
-            margin: 30px auto 10px;
-            flex-wrap: wrap;
-            padding: 0 20px;
-            box-sizing: border-box;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* Левая колонка с вкладками */
+        .sidebar {
+            width: 230px;
+            background-color: var(--sidebar-bg);
+            border-right: 2px solid var(--card-border);
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex-shrink: 0;
         }
         .tab-btn {
+            width: 100%;
+            text-align: left;
             background: var(--card-bg);
             color: var(--text-muted);
             border: 1px solid var(--card-border);
-            padding: 12px 28px;
-            border-radius: 10px;
-            font-size: 1.05em;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 1.1em;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.2s;
@@ -64,21 +174,27 @@
         .tab-btn:hover {
             border-color: var(--primary);
             color: var(--text-main);
+            transform: translateX(3px);
         }
         .tab-btn.active {
             background: var(--primary);
             color: #fff;
             border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(140, 82, 255, 0.4);
+            box-shadow: 0 0 18px rgba(140, 82, 255, 0.45);
         }
-        /* Сетка товаров */
+
+        /* Правая часть с карточками */
+        .main-content {
+            flex: 1;
+            padding: 25px 25px 50px;
+            text-align: center;
+        }
         .container {
+            width: 100%;
             max-width: 1100px;
-            margin: 25px auto 50px;
-            padding: 0 20px;
-            box-sizing: border-box;
+            margin: 0 auto;
             display: none;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 20px;
         }
         .container.active {
@@ -93,11 +209,21 @@
             flex-direction: column;
             justify-content: space-between;
             transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        /* Легкий иней сверху карточек */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 12px; right: 12px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+            border-radius: 50%;
         }
         .card:hover {
             transform: translateY(-5px);
             border-color: var(--primary);
-            box-shadow: 0 8px 25px rgba(140, 82, 255, 0.2);
+            box-shadow: 0 8px 25px rgba(140, 82, 255, 0.25);
         }
         .card h2 {
             margin: 0 0 10px;
@@ -122,8 +248,8 @@
             margin-bottom: 8px;
         }
         ul li::before {
-            content: "✦ ";
-            color: var(--primary);
+            content: "❄ ";
+            color: #9be7ff;
         }
         .btn {
             width: 100%;
@@ -143,6 +269,7 @@
         .btn-custom {
             background: linear-gradient(135deg, #8c52ff, #c852ff);
         }
+
         /* Модальное окно */
         .modal {
             display: none;
@@ -161,9 +288,10 @@
             max-width: 380px;
             border: 1px solid var(--primary);
             box-shadow: 0 0 30px rgba(140, 82, 255, 0.3);
+            text-align: center;
         }
         input {
-            width: 92%;
+            width: 100%;
             padding: 12px;
             margin: 10px 0;
             border-radius: 8px;
@@ -176,157 +304,191 @@
         input:focus {
             border-color: var(--primary);
         }
+
+        /* Адаптация для телефонов */
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                border-right: none;
+                border-bottom: 2px solid var(--card-border);
+                padding: 12px;
+                justify-content: center;
+            }
+            .tab-btn {
+                text-align: center;
+                padding: 12px 10px;
+                font-size: 0.95em;
+            }
+        }
     </style>
 </head>
 <body>
 
+<!-- Снежинки на фоне -->
+<div class="snow-container" id="snow"></div>
+
+<!-- Гирлянда -->
+<div class="garland" id="garland"></div>
+
+<!-- Шапка со снегом на буквах -->
 <header>
-    <h1>NimbusSmp</h1>
+    <div class="title-snow-wrap">
+        <h1>NimbusSmp</h1>
+    </div>
     <p>Официальный магазин сервера</p>
 </header>
 
-<!-- Вкладки разделов -->
-<div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('donate', this)">Донат</button>
-    <button class="tab-btn" onclick="switchTab('prefixes', this)">Префиксы</button>
-    <button class="tab-btn" onclick="switchTab('other', this)">Другое</button>
-</div>
+<div class="layout">
+    <!-- ЛЕВАЯ ПАНЕЛЬ НАВИГАЦИИ -->
+    <aside class="sidebar">
+        <button class="tab-btn active" onclick="switchTab('donate', this)">Донат</button>
+        <button class="tab-btn" onclick="switchTab('prefixes', this)">Префиксы</button>
+        <button class="tab-btn" onclick="switchTab('other', this)">Другое</button>
+    </aside>
 
-<!-- РАЗДЕЛ: ДОНАТ -->
-<div class="container active" id="donate">
-    <div class="card">
-        <div>
-            <h2>VIP</h2>
-            <div class="price">49 ₽</div>
-            <ul>
-                <li>Префикс VIP в чате</li>
-                <li>Набор /kit vip</li>
-                <li>Вход на полный сервер</li>
-            </ul>
-        </div>
-        <button class="btn" onclick="openModal('Привилегия VIP', 49)">Купить</button>
-    </div>
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <div class="main-content">
+        <!-- РАЗДЕЛ: ДОНАТ -->
+        <div class="container active" id="donate">
+            <div class="card">
+                <div>
+                    <h2>VIP</h2>
+                    <div class="price">49 ₽</div>
+                    <ul>
+                        <li>Префикс VIP в чате</li>
+                        <li>Набор /kit vip</li>
+                        <li>Вход на полный сервер</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Привилегия VIP', 49)">Купить</button>
+            </div>
 
-    <div class="card">
-        <div>
-            <h2>Storm</h2>
-            <div class="price">79 ₽</div>
-            <ul>
-                <li>Все возможности Default</li>
-                <li>2 точки дома вместо одной</li>
-                <li>Команда /anvil</li>
-            </ul>
-        </div>
-        <button class="btn" onclick="openModal('Привилегия Storm', 79)">Купить</button>
-    </div>
+            <div class="card">
+                <div>
+                    <h2>Storm</h2>
+                    <div class="price">79 ₽</div>
+                    <ul>
+                        <li>Все возможности Default</li>
+                        <li>2 точки дома вместо одной</li>
+                        <li>Команда /anvil</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Привилегия Storm', 79)">Купить</button>
+            </div>
 
-    <div class="card">
-        <div>
-            <h2>Nimbus</h2>
-            <div class="price">149 ₽</div>
-            <ul>
-                <li>Все возможности прошлых привилегий</li>
-                <li>3 точки дома вместо одной</li>
-                <li>Команды /enderchest, /anvil и /feed</li>
-            </ul>
-        </div>
-        <button class="btn" onclick="openModal('Привилегия Nimbus', 149)">Купить</button>
-    </div>
+            <div class="card">
+                <div>
+                    <h2>Nimbus</h2>
+                    <div class="price">149 ₽</div>
+                    <ul>
+                        <li>Все возможности прошлых привилегий</li>
+                        <li>3 точки дома вместо одной</li>
+                        <li>Команды /enderchest, /anvil и /feed</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Привилегия Nimbus', 149)">Купить</button>
+            </div>
 
-    <div class="card">
-        <div>
-            <h2>Nimbus+</h2>
-            <div class="price">349 ₽</div>
-            <ul>
-                <li>Самая лучшая привилегия</li>
-                <li>Все возможности прошлых привилегий</li>
-                <li>5 точек дома и нет задержки на ТП</li>
-                <li>Команды /heal, /near, /back и /suicide</li>
-            </ul>
+            <div class="card">
+                <div>
+                    <h2>Nimbus+</h2>
+                    <div class="price">349 ₽</div>
+                    <ul>
+                        <li>Самая лучшая привилегия</li>
+                        <li>Все возможности прошлых привилегий</li>
+                        <li>5 точек дома и нет задержки на ТП</li>
+                        <li>Команды /heal, /near, /back и /suicide</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Привилегия Nimbus+', 349)">Купить</button>
+            </div>
         </div>
-        <button class="btn" onclick="openModal('Привилегия Nimbus+', 349)">Купить</button>
-    </div>
-</div>
 
-<!-- РАЗДЕЛ: ПРЕФИКСЫ -->
-<div class="container" id="prefixes">
-    <div class="card">
-        <div>
-            <h2>цундере</h2>
-            <div class="price">29 ₽</div>
-            <ul>
-                <li>Отображается перед ником в чате</li>
-                <li>Виден в табе (Tab)</li>
-                <li>Выдается навсегда</li>
-            </ul>
-        </div>
-        <button class="btn" onclick="openModal('Префикс цундере', 29)">Купить</button>
-    </div>
+        <!-- РАЗДЕЛ: ПРЕФИКСЫ -->
+        <div class="container" id="prefixes">
+            <div class="card">
+                <div>
+                    <h2>цундере</h2>
+                    <div class="price">29 ₽</div>
+                    <ul>
+                        <li>Отображается перед ником в чате</li>
+                        <li>Виден в табе (Tab)</li>
+                        <li>Выдается навсегда</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Префикс цундере', 29)">Купить</button>
+            </div>
 
-    <div class="card">
-        <div>
-            <h2>бурмалда</h2>
-            <div class="price">29 ₽</div>
-            <ul>
-                <li>Отображается перед ником в чате</li>
-                <li>Виден в табе (Tab)</li>
-                <li>Выдается навсегда</li>
-            </ul>
-        </div>
-        <button class="btn" onclick="openModal('Префикс бурмалда', 29)">Купить</button>
-    </div>
+            <div class="card">
+                <div>
+                    <h2>бурмалда</h2>
+                    <div class="price">29 ₽</div>
+                    <ul>
+                        <li>Отображается перед ником в чате</li>
+                        <li>Виден в табе (Tab)</li>
+                        <li>Выдается навсегда</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Префикс бурмалда', 29)">Купить</button>
+            </div>
 
-    <div class="card">
-        <div>
-            <h2>сикс севен</h2>
-            <div class="price">29 ₽</div>
-            <ul>
-                <li>Отображается перед ником в чате</li>
-                <li>Виден в табе (Tab)</li>
-                <li>Выдается навсегда</li>
-            </ul>
-        </div>
-        <button class="btn" onclick="openModal('Префикс сикс севен', 29)">Купить</button>
-    </div>
+            <div class="card">
+                <div>
+                    <h2>сикс севен</h2>
+                    <div class="price">29 ₽</div>
+                    <ul>
+                        <li>Отображается перед ником в чате</li>
+                        <li>Виден в табе (Tab)</li>
+                        <li>Выдается навсегда</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Префикс сикс севен', 29)">Купить</button>
+            </div>
 
-    <div class="card" style="border-color: #8c52ff;">
-        <div>
-            <h2>Свой префикс</h2>
-            <div class="price">49 ₽</div>
-            <ul>
-                <li>Любое слово до 12 символов</li>
-                <li>Отображается в чате и табе</li>
-                <li>Без мата и оскорблений</li>
-            </ul>
+            <div class="card" style="border-color: #8c52ff;">
+                <div>
+                    <h2>Свой префикс</h2>
+                    <div class="price">49 ₽</div>
+                    <ul>
+                        <li>Любое слово до 12 символов</li>
+                        <li>Отображается в чате и табе</li>
+                        <li>Без мата и оскорблений</li>
+                    </ul>
+                </div>
+                <button class="btn btn-custom" onclick="openModal('Свой префикс', 49, true)">Создать свой</button>
+            </div>
         </div>
-        <button class="btn btn-custom" onclick="openModal('Свой префикс', 49, true)">Создать свой</button>
-    </div>
-</div>
 
-<!-- РАЗДЕЛ: ДРУГОЕ -->
-<div class="container" id="other">
-    <div class="card">
-        <div>
-            <h2>Разбан</h2>
-            <div class="price">100 ₽</div>
-            <ul>
-                <li>Мгновенное снятие блокировки аккаунта</li>
-                <li>Возврат доступа на сервер</li>
-            </ul>
-        </div>
-        <button class="btn" onclick="openModal('Разбан аккаунта', 100)">Купить</button>
-    </div>
+        <!-- РАЗДЕЛ: ДРУГОЕ -->
+        <div class="container" id="other">
+            <div class="card">
+                <div>
+                    <h2>Разбан</h2>
+                    <div class="price">100 ₽</div>
+                    <ul>
+                        <li>Мгновенное снятие блокировки аккаунта</li>
+                        <li>Возврат доступа на сервер</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Разбан аккаунта', 100)">Купить</button>
+            </div>
 
-    <div class="card">
-        <div>
-            <h2>Размут</h2>
-            <div class="price">49 ₽</div>
-            <ul>
-                <li>Мгновенное снятие блокировки чата</li>
-                <li>Возможность снова писать игрокам</li>
-            </ul>
+            <div class="card">
+                <div>
+                    <h2>Размут</h2>
+                    <div class="price">49 ₽</div>
+                    <ul>
+                        <li>Мгновенное снятие блокировки чата</li>
+                        <li>Возможность снова писать игрокам</li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="openModal('Размут аккаунта', 49)">Купить</button>
+            </div>
         </div>
-        <button class="btn" onclick="openModal('Размут аккаунта', 49)">Купить</button>
     </div>
 </div>
 
@@ -343,6 +505,28 @@
 </div>
 
 <script>
+    // Генерация лампочек гирлянды
+    const garland = document.getElementById('garland');
+    const bulbCount = Math.floor(window.innerWidth / 38);
+    for (let i = 0; i < bulbCount; i++) {
+        const bulb = document.createElement('div');
+        bulb.className = 'bulb';
+        garland.appendChild(bulb);
+    }
+
+    // Генерация легкого снега
+    const snowContainer = document.getElementById('snow');
+    for (let i = 0; i < 35; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.innerText = '❄';
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+        flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+        flake.style.animationDelay = (Math.random() * 5) + 's';
+        snowContainer.appendChild(flake);
+    }
+
     let isCustomPrefix = false;
 
     function switchTab(tabId, btn) {
