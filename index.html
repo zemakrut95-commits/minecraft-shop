@@ -93,7 +93,6 @@
             position: relative;
             z-index: 1;
         }
-        /* Объемный снежный слой поверх букв */
         h1::after {
             content: "NimbusSmp";
             position: absolute;
@@ -486,7 +485,6 @@
         { fill: '#c56cf0', glow: '#c56cf0' }
     ];
 
-    // Отрисовка верхней гирлянды с провисающим проводом и патронами
     function buildTopGarland() {
         const container = document.getElementById('garlandTop');
         const w = window.innerWidth;
@@ -519,7 +517,6 @@
         `;
     }
 
-    // Отрисовка боковых свисающих гирлянд
     function buildSideGarland(svgId) {
         const svg = document.getElementById(svgId);
         let wirePath = `M 8 0 `;
