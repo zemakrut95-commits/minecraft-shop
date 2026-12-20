@@ -3,169 +3,393 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft Server — Донат Магазин</title>
+    <title>NimbusSmp — Магазин сервера</title>
     <style>
+        :root {
+            --bg-dark: #0b0914;
+            --card-bg: #151126;
+            --card-border: #2c2252;
+            --primary: #8c52ff;
+            --primary-hover: #7338eb;
+            --accent: #b892ff;
+            --text-main: #ffffff;
+            --text-muted: #b0a8c9;
+        }
         body {
             margin: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #121212;
-            color: #ffffff;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
             text-align: center;
         }
         header {
-            background: linear-gradient(135deg, #1e272e, #2f3640);
-            padding: 40px 20px;
-            border-bottom: 3px solid #00a8ff;
+            background: radial-gradient(circle at top, #24164a 0%, #0b0914 80%);
+            padding: 50px 20px 30px;
+            border-bottom: 2px solid var(--primary);
         }
-        h1 { margin: 0; font-size: 2.5em; color: #00a8ff; }
-        .ip-box {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 20px;
-            background: #2f3640;
-            border-radius: 8px;
+        h1 {
+            margin: 0;
+            font-size: 3em;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(140, 82, 255, 0.5);
+            letter-spacing: 1px;
+        }
+        header p {
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-size: 1.1em;
+        }
+        /* Навигация (вкладки) */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 30px auto 10px;
+            flex-wrap: wrap;
+            padding: 0 15px;
+        }
+        .tab-btn {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-size: 1.05em;
             font-weight: bold;
             cursor: pointer;
-            border: 1px solid #00a8ff;
+            transition: all 0.2s;
         }
+        .tab-btn:hover {
+            border-color: var(--primary);
+            color: var(--text-main);
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(140, 82, 255, 0.4);
+        }
+        /* Сетка товаров */
         .container {
-            max-width: 1000px;
-            margin: 40px auto;
+            max-width: 1100px;
+            margin: 25px auto 50px;
             padding: 0 20px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 20px;
         }
-        .card {
-            background: #1e272e;
-            border-radius: 12px;
-            padding: 25px;
-            border: 1px solid #353b48;
-            transition: transform 0.2s;
+        .container.active {
+            display: grid;
         }
-        .card:hover { transform: translateY(-5px); border-color: #00a8ff; }
-        .price { font-size: 1.8em; font-weight: bold; color: #4cd137; margin: 15px 0; }
-        ul { list-style: none; padding: 0; text-align: left; color: #dcdde1; }
-        ul li { margin-bottom: 8px; }
-        ul li::before { content: "✔ "; color: #4cd137; }
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 25px 20px;
+            border: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(140, 82, 255, 0.2);
+        }
+        .card h2 {
+            margin: 0 0 10px;
+            font-size: 1.5em;
+            color: #fff;
+        }
+        .prefix-badge {
+            display: inline-block;
+            background: rgba(140, 82, 255, 0.15);
+            border: 1px solid var(--primary);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .price {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 12px 0;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 0.95em;
+            margin-bottom: 20px;
+        }
+        ul li {
+            margin-bottom: 8px;
+        }
+        ul li::before {
+            content: "✦ ";
+            color: var(--primary);
+        }
         .btn {
-            display: block;
             width: 100%;
             padding: 12px;
-            margin-top: 20px;
-            background: #00a8ff;
+            background: var(--primary);
             color: white;
             border: none;
             border-radius: 8px;
-            font-size: 1.1em;
+            font-size: 1.05em;
             font-weight: bold;
             cursor: pointer;
+            transition: background 0.2s;
         }
-        .btn:hover { background: #0097e6; }
-        /* Модальное окно покупки */
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #8c52ff, #c852ff);
+        }
+        /* Модальное окно */
         .modal {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8);
+            background: rgba(5, 4, 10, 0.85);
             justify-content: center;
             align-items: center;
+            z-index: 1000;
         }
         .modal-content {
-            background: #1e272e;
+            background: var(--card-bg);
             padding: 30px;
-            border-radius: 12px;
+            border-radius: 14px;
             width: 90%;
-            max-width: 400px;
-            border: 1px solid #00a8ff;
+            max-width: 380px;
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(140, 82, 255, 0.3);
         }
         input {
-            width: 90%;
+            width: 92%;
             padding: 12px;
-            margin: 15px 0;
-            border-radius: 6px;
-            border: none;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: #0b0914;
+            color: #fff;
             font-size: 1em;
+            outline: none;
+        }
+        input:focus {
+            border-color: var(--primary);
         }
     </style>
 </head>
 <body>
 
 <header>
-    <h1>AURORA CRAFT</h1>
-    <p>Официальный магазин привилегий сервера</p>
-    <div class="ip-box" onclick="copyIP()">IP: play.aurora.ru (Нажми, чтобы скопировать)</div>
+    <h1>NimbusSmp</h1>
+    <p>Официальный магазин сервера</p>
 </header>
 
-<div class="container">
-    <!-- Привилегия 1 -->
+<!-- Вкладки разделов -->
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('donate', this)">Донат</button>
+    <button class="tab-btn" onclick="switchTab('prefixes', this)">Префиксы</button>
+    <button class="tab-btn" onclick="switchTab('other', this)">Другое</button>
+</div>
+
+<!-- РАЗДЕЛ: ДОНАТ -->
+<div class="container active" id="donate">
     <div class="card">
-        <h2>VIP</h2>
-        <div class="price">99 ₽</div>
-        <ul>
-            <li>Префикс [VIP] в чате</li>
-            <li>Кит /kit vip раз в день</li>
-            <li>2 точки дома (/sethome)</li>
-            <li>Вход на полный сервер</li>
-        </ul>
-        <button class="btn" onclick="openModal('VIP', 99)">Купить</button>
+        <div>
+            <h2>VIP</h2>
+            <div class="price">99 ₽</div>
+            <ul>
+                <li>Префикс [VIP] в чате</li>
+                <li>Набор /kit vip</li>
+                <li>2 точки дома (/sethome)</li>
+                <li>Вход на полный сервер</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Привилегия VIP', 99)">Купить</button>
     </div>
 
-    <!-- Привилегия 2 -->
     <div class="card">
-        <h2>PREMIUM</h2>
-        <div class="price">249 ₽</div>
-        <ul>
-            <li>Все права VIP</li>
-            <li>Режим полета (/fly)</li>
-            <li>Кит /kit premium</li>
-            <li>5 точек дома</li>
-        </ul>
-        <button class="btn" onclick="openModal('PREMIUM', 249)">Купить</button>
+        <div>
+            <h2>Nimbus</h2>
+            <div class="price">199 ₽</div>
+            <ul>
+                <li>Уникальный префикс [Nimbus]</li>
+                <li>Набор /kit nimbus</li>
+                <li>4 точки дома (/sethome)</li>
+                <li>Доступ к /hat и /craft</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Привилегия Nimbus', 199)">Купить</button>
     </div>
 
-    <!-- Привилегия 3 -->
     <div class="card">
-        <h2>ADMIN</h2>
-        <div class="price">599 ₽</div>
-        <ul>
-            <li>Все права PREMIUM</li>
-            <li>Режим бога (/god)</li>
-            <li>Смена погоды и времени</li>
-            <li>10 точек дома</li>
-        </ul>
-        <button class="btn" onclick="openModal('ADMIN', 599)">Купить</button>
+        <div>
+            <h2>Nimbus+</h2>
+            <div class="price">349 ₽</div>
+            <ul>
+                <li>Префикс [Nimbus+] в чате</li>
+                <li>Полет в лобби и /fly</li>
+                <li>Набор /kit nimbusplus</li>
+                <li>7 точек дома (/sethome)</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Привилегия Nimbus+', 349)">Купить</button>
+    </div>
+
+    <div class="card">
+        <div>
+            <h2>Burmaldosik</h2>
+            <div class="price">599 ₽</div>
+            <ul>
+                <li>Легендарный префикс [Burmaldosik]</li>
+                <li>Все возможности Nimbus+</li>
+                <li>Набор /kit burmaldosik</li>
+                <li>15 точек дома и цветной чат</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Привилегия Burmaldosik', 599)">Купить</button>
     </div>
 </div>
 
-<!-- Окно ввода ника -->
+<!-- РАЗДЕЛ: ПРЕФИКСЫ -->
+<div class="container" id="prefixes">
+    <div class="card">
+        <div>
+            <h2>Префикс</h2>
+            <div class="prefix-badge">[цундере]</div>
+            <div class="price">29 ₽</div>
+            <ul>
+                <li>Отображается перед ником в чате</li>
+                <li>Виден в табе (Tab)</li>
+                <li>Выдается навсегда</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Префикс «цундере»', 29)">Купить</button>
+    </div>
+
+    <div class="card">
+        <div>
+            <h2>Префикс</h2>
+            <div class="prefix-badge">[бурмалда]</div>
+            <div class="price">29 ₽</div>
+            <ul>
+                <li>Отображается перед ником в чате</li>
+                <li>Виден в табе (Tab)</li>
+                <li>Выдается навсегда</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Префикс «бурмалда»', 29)">Купить</button>
+    </div>
+
+    <div class="card">
+        <div>
+            <h2>Префикс</h2>
+            <div class="prefix-badge">[сикс севен]</div>
+            <div class="price">29 ₽</div>
+            <ul>
+                <li>Отображается перед ником в чате</li>
+                <li>Виден в табе (Tab)</li>
+                <li>Выдается навсегда</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Префикс «сикс севен»', 29)">Купить</button>
+    </div>
+
+    <div class="card" style="border-color: #8c52ff;">
+        <div>
+            <h2>Свой префикс</h2>
+            <div class="prefix-badge">[Твой текст]</div>
+            <div class="price">49 ₽</div>
+            <ul>
+                <li>Любое слово до 12 символов</li>
+                <li>Отображается в чате и табе</li>
+                <li>Без мата и оскорблений</li>
+            </ul>
+        </div>
+        <button class="btn btn-custom" onclick="openModal('Свой префикс', 49, true)">Создать свой</button>
+    </div>
+</div>
+
+<!-- РАЗДЕЛ: ДРУГОЕ -->
+<div class="container" id="other">
+    <div class="card">
+        <div>
+            <h2>Разбан</h2>
+            <div class="price">100 ₽</div>
+            <ul>
+                <li>Мгновенное снятие блокировки аккаунта</li>
+                <li>Возврат доступа на сервер</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Разбан аккаунта', 100)">Купить</button>
+    </div>
+
+    <div class="card">
+        <div>
+            <h2>Размут</h2>
+            <div class="price">49 ₽</div>
+            <ul>
+                <li>Мгновенное снятие блокировки чата</li>
+                <li>Возможность снова писать игрокам</li>
+            </ul>
+        </div>
+        <button class="btn" onclick="openModal('Размут аккаунта', 49)">Купить</button>
+    </div>
+</div>
+
+<!-- Окно оформления -->
 <div class="modal" id="buyModal">
     <div class="modal-content">
-        <h2 id="modalTitle">Покупка привилегии</h2>
-        <p id="modalPrice" style="color: #4cd137; font-weight: bold;"></p>
-        <input type="text" id="nickname" placeholder="Введите ваш ник в Minecraft">
-        <button class="btn" onclick="processPayment()">Перейти к оплате</button>
-        <button class="btn" style="background: #7f8fa6; margin-top: 10px;" onclick="closeModal()">Отмена</button>
+        <h2 id="modalTitle" style="margin-top:0;">Покупка</h2>
+        <p id="modalPrice" style="color: #b892ff; font-weight: bold; font-size: 1.2em;"></p>
+        <input type="text" id="nickname" placeholder="Введите ваш ник на сервере">
+        <input type="text" id="customPrefixInput" placeholder="Введите желаемый префикс" style="display:none;" maxlength="12">
+        <button class="btn" onclick="processPayment()" style="margin-top:10px;">Перейти к оплате</button>
+        <button class="btn" style="background: #2c2252; margin-top: 10px;" onclick="closeModal()">Отмена</button>
     </div>
 </div>
 
 <script>
-    function copyIP() {
-        navigator.clipboard.writeText("play.aurora.ru");
-        alert("IP сервера скопирован!");
+    let isCustomPrefix = false;
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
     }
-    function openModal(name, price) {
-        document.getElementById('modalTitle').innerText = 'Покупка: ' + name;
+
+    function openModal(name, price, custom = false) {
+        isCustomPrefix = custom;
+        document.getElementById('modalTitle').innerText = name;
         document.getElementById('modalPrice').innerText = 'К оплате: ' + price + ' ₽';
+        document.getElementById('customPrefixInput').style.display = custom ? 'block' : 'none';
         document.getElementById('buyModal').style.display = 'flex';
     }
+
     function closeModal() {
         document.getElementById('buyModal').style.display = 'none';
+        document.getElementById('customPrefixInput').value = '';
     }
+
     function processPayment() {
-        const nick = document.getElementById('nickname').value;
-        if (!nick) return alert("Введите ник!");
-        alert("Заказ для игрока " + nick + " создан! (Здесь будет переход на кассу)");
+        const nick = document.getElementById('nickname').value.trim();
+        if (!nick) return alert("Введите ваш ник в Minecraft!");
+
+        if (isCustomPrefix) {
+            const prefix = document.getElementById('customPrefixInput').value.trim();
+            if (!prefix) return alert("Введите желаемый текст префикса!");
+            alert("Заказ для " + nick + " (префикс: [" + prefix + "]) создан! Далее подключим оплату.");
+        } else {
+            alert("Заказ для игрока " + nick + " создан! Далее подключим оплату.");
+        }
         closeModal();
     }
 </script>
