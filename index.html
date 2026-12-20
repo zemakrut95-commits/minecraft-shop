@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Server — Донат Магазин</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            text-align: center;
+        }
+        header {
+            background: linear-gradient(135deg, #1e272e, #2f3640);
+            padding: 40px 20px;
+            border-bottom: 3px solid #00a8ff;
+        }
+        h1 { margin: 0; font-size: 2.5em; color: #00a8ff; }
+        .ip-box {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #2f3640;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #00a8ff;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #1e272e;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #353b48;
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-5px); border-color: #00a8ff; }
+        .price { font-size: 1.8em; font-weight: bold; color: #4cd137; margin: 15px 0; }
+        ul { list-style: none; padding: 0; text-align: left; color: #dcdde1; }
+        ul li { margin-bottom: 8px; }
+        ul li::before { content: "✔ "; color: #4cd137; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #00a8ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn:hover { background: #0097e6; }
+        /* Модальное окно покупки */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1e272e;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid #00a8ff;
+        }
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+            border: none;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AURORA CRAFT</h1>
+    <p>Официальный магазин привилегий сервера</p>
+    <div class="ip-box" onclick="copyIP()">IP: play.aurora.ru (Нажми, чтобы скопировать)</div>
+</header>
+
+<div class="container">
+    <!-- Привилегия 1 -->
+    <div class="card">
+        <h2>VIP</h2>
+        <div class="price">99 ₽</div>
+        <ul>
+            <li>Префикс [VIP] в чате</li>
+            <li>Кит /kit vip раз в день</li>
+            <li>2 точки дома (/sethome)</li>
+            <li>Вход на полный сервер</li>
+        </ul>
+        <button class="btn" onclick="openModal('VIP', 99)">Купить</button>
+    </div>
+
+    <!-- Привилегия 2 -->
+    <div class="card">
+        <h2>PREMIUM</h2>
+        <div class="price">249 ₽</div>
+        <ul>
+            <li>Все права VIP</li>
+            <li>Режим полета (/fly)</li>
+            <li>Кит /kit premium</li>
+            <li>5 точек дома</li>
+        </ul>
+        <button class="btn" onclick="openModal('PREMIUM', 249)">Купить</button>
+    </div>
+
+    <!-- Привилегия 3 -->
+    <div class="card">
+        <h2>ADMIN</h2>
+        <div class="price">599 ₽</div>
+        <ul>
+            <li>Все права PREMIUM</li>
+            <li>Режим бога (/god)</li>
+            <li>Смена погоды и времени</li>
+            <li>10 точек дома</li>
+        </ul>
+        <button class="btn" onclick="openModal('ADMIN', 599)">Купить</button>
+    </div>
+</div>
+
+<!-- Окно ввода ника -->
+<div class="modal" id="buyModal">
+    <div class="modal-content">
+        <h2 id="modalTitle">Покупка привилегии</h2>
+        <p id="modalPrice" style="color: #4cd137; font-weight: bold;"></p>
+        <input type="text" id="nickname" placeholder="Введите ваш ник в Minecraft">
+        <button class="btn" onclick="processPayment()">Перейти к оплате</button>
+        <button class="btn" style="background: #7f8fa6; margin-top: 10px;" onclick="closeModal()">Отмена</button>
+    </div>
+</div>
+
+<script>
+    function copyIP() {
+        navigator.clipboard.writeText("play.aurora.ru");
+        alert("IP сервера скопирован!");
+    }
+    function openModal(name, price) {
+        document.getElementById('modalTitle').innerText = 'Покупка: ' + name;
+        document.getElementById('modalPrice').innerText = 'К оплате: ' + price + ' ₽';
+        document.getElementById('buyModal').style.display = 'flex';
+    }
+    function closeModal() {
+        document.getElementById('buyModal').style.display = 'none';
+    }
+    function processPayment() {
+        const nick = document.getElementById('nickname').value;
+        if (!nick) return alert("Введите ник!");
+        alert("Заказ для игрока " + nick + " создан! (Здесь будет переход на кассу)");
+        closeModal();
+    }
+</script>
+
+</body>
+</html>
